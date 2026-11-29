@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Village Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="svms-navbar"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 text-success me-2"></i><span data-i18n="admin_dash_title">Admin Dashboard</span></h2>
+            <p class="small text-muted mb-0">Gram Panchayat Administration, Grievance Resolution &amp; Village Services</p>
+        </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-2">
+            <div class="card-svms stat-card p-3">
+                <div class="small text-muted" data-i18n="total_citizens">Citizens</div>
+                <div class="fs-3 fw-bold" id="adm-citizens">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card-svms stat-card p-3">
+                <div class="small text-muted" data-i18n="total_complaints">Complaints</div>
+                <div class="fs-3 fw-bold" id="adm-total">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card-svms stat-card stat-pending p-3">
+                <div class="small text-muted" data-i18n="pending">Pending</div>
+                <div class="fs-3 fw-bold text-warning-emphasis" id="adm-pending">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card-svms stat-card stat-progress p-3">
+                <div class="small text-muted" data-i18n="in_progress">In Progress</div>
+                <div class="fs-3 fw-bold text-info-emphasis" id="adm-progress">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card-svms stat-card stat-resolved p-3">
+                <div class="small text-muted" data-i18n="resolved">Resolved</div>
+                <div class="fs-3 fw-bold text-success" id="adm-resolved">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card-svms stat-card stat-rejected p-3">
+                <div class="small text-muted" data-i18n="rejected">Rejected</div>
+                <div class="fs-3 fw-bold text-danger" id="adm-rejected">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Stats -->
+    <div class="card-svms p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-success me-2"></i>Category-wise Complaint Statistics</h6>
+        <div id="category-bars" class="row g-3"></div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-3 gap-2" id="adminTabs">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-complaints" type="button">Complaints</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-schemes" type="button">Govt Schemes</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-notices" type="button">Announcements</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-village" type="button">Village Info</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-users" type="button">Citizens</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Complaints Tab -->
+        <div class="tab-pane fade show active" id="tab-complaints">
+            <div class="card-svms p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">Manage Complaints</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <select class="form-select form-select-sm" id="adm-filter-status" style="width:auto;">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING">PENDING</option>
+                            <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="RESOLVED">RESOLVED</option>
+                            <option value="REJECTED">REJECTED</option>
+                        </select>
+                        <input type="text" class="form-control form-control-sm" id="adm-filter-q" placeholder="Search title, ward, citizen...">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Citizen</th>
+                                <th>Complaint</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adm-complaints-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schemes Tab -->
+        <div class="tab-pane fade" id="tab-schemes">
+            <div class="card-svms p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Government Schemes</h5>
+                    <button type="button" class="btn btn-sm btn-svms" onclick="openSchemeModal()">
+                        <i class="bi bi-plus-lg me-1"></i>Add Scheme
+                    </button>
+                </div>
+                <div id="adm-schemes-list" class="vstack gap-2"></div>
+            </div>
+        </div>
+
+        <!-- Announcements Tab -->
+        <div class="tab-pane fade" id="tab-notices">
+            <div class="card-svms p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Village Announcements</h5>
+                    <button type="button" class="btn btn-sm btn-svms" onclick="openNoticeModal()">
+                        <i class="bi bi-plus-lg me-1"></i>Publish Notice
+                    </button>
+                </div>
+                <div id="adm-notices-list" class="vstack gap-2"></div>
+            </div>
+        </div>
+
+        <!-- Village Info Tab -->
+        <div class="tab-pane fade" id="tab-village">
+            <div class="card-svms p-4">
+                <h5 class="fw-bold mb-3">Update Village Information</h5>
+                <form id="village-form">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><label class="form-label fw-semibold">Village Name</label><input type="text" class="form-control" id="vi-name" required></div>
+                        <div class="col-md-4"><label class="form-label fw-semibold">District</label><input type="text" class="form-control" id="vi-district" required></div>
+                        <div class="col-md-4"><label class="form-label fw-semibold">State</label><input type="text" class="form-control" id="vi-state" required></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><label class="form-label fw-semibold">Population</label><input type="number" class="form-control" id="vi-pop" required min="0"></div>
+                        <div class="col-md-4"><label class="form-label fw-semibold">Schools</label><input type="number" class="form-control" id="vi-schools" required min="0"></div>
+                        <div class="col-md-4"><label class="form-label fw-semibold">Hospitals</label><input type="number" class="form-control" id="vi-hospitals" required min="0"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Drinking Water Facilities</label>
+                        <textarea class="form-control" id="vi-water" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Roads &amp; Public Facilities</label>
+                        <textarea class="form-control" id="vi-other" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-svms">Save Village Profile</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-pane fade" id="tab-users">
+            <div class="card-svms p-4">
+                <h5 class="fw-bold mb-3">Registered Citizens &amp; Admins</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="table-light">
+                            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Role</th><th>Joined</th></tr>
+                        </thead>
+                        <tbody id="adm-users-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Status Update Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="status-form">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="sm-title">Update Complaint Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="sm-id">
+                    <div id="sm-info" class="mb-3"></div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" data-i18n="status">New Status</label>
+                        <select class="form-select" id="sm-status" required>
+                            <option value="PENDING">PENDING</option>
+                            <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="RESOLVED">RESOLVED</option>
+                            <option value="REJECTED">REJECTED</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" data-i18n="remarks">Admin Remarks</label>
+                        <textarea class="form-control" id="sm-remarks" rows="3" required placeholder="Enter action taken or update remarks..."></textarea>
+                    </div>
+                    <h6 class="fw-bold mb-2">History</h6>
+                    <div id="sm-timeline" class="timeline small"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-svms" data-i18n="update_status">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Scheme Modal -->
+<div class="modal fade" id="schemeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="scheme-form">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="sch-modal-title">Add Government Scheme</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="sch-id">
+                    <div class="mb-2"><label class="form-label fw-semibold">Scheme Name</label><input type="text" class="form-control" id="sch-name" required></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Description</label><textarea class="form-control" id="sch-desc" rows="2" required></textarea></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Eligibility</label><textarea class="form-control" id="sch-elig" rows="2" required></textarea></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Required Documents</label><textarea class="form-control" id="sch-docs" rows="2" required></textarea></div>
+                    <div><label class="form-label fw-semibold">Official Application URL</label><input type="url" class="form-control" id="sch-link" placeholder="https://..."></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-svms">Save Scheme</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Notice Modal -->
+<div class="modal fade" id="noticeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="notice-form">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="not-modal-title">Publish Notice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="not-id">
+                    <div class="mb-2"><label class="form-label fw-semibold">Title</label><input type="text" class="form-control" id="not-title" required></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Date</label><input type="date" class="form-control" id="not-date" required></div>
+                    <div><label class="form-label fw-semibold">Description</label><textarea class="form-control" id="not-desc" rows="3" required></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-svms">Save Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="svms-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/app.js"></script>
+<script>
+let admComplaints = [];
+let admSchemes = [];
+let admNotices = [];
+
+async function loadAllAdminData() {
+    const [dash, complaints, schemes, notices, village, users] = await Promise.all([
+        SVMS.api("/api/admin/dashboard"),
+        SVMS.api("/api/complaints"),
+        SVMS.api("/api/schemes"),
+        SVMS.api("/api/announcements"),
+        SVMS.api("/api/village"),
+        SVMS.api("/api/admin/users")
+    ]);
+
+    document.getElementById("adm-citizens").textContent = dash.totalCitizens;
+    document.getElementById("adm-total").textContent = dash.totalComplaints;
+    document.getElementById("adm-pending").textContent = dash.pendingComplaints;
+    document.getElementById("adm-progress").textContent = dash.inProgressComplaints;
+    document.getElementById("adm-resolved").textContent = dash.resolvedComplaints;
+    document.getElementById("adm-rejected").textContent = dash.rejectedComplaints;
+
+    const maxCat = Math.max(1, ...(dash.categoryStats || []).map(c => c.count));
+    document.getElementById("category-bars").innerHTML = (dash.categoryStats || []).map(c => `
+        <div class="col-md-4">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>${SVMS.esc(c.category)}</span><span>${c.count}</span>
+            </div>
+            <div class="progress" style="height:8px;">
+                <div class="progress-bar bg-success" style="width:${Math.round((c.count / maxCat) * 100)}%"></div>
+            </div>
+        </div>
+    `).join("") || `<div class="col-12 text-muted small">No complaint data yet.</div>`;
+
+    admComplaints = complaints;
+    admSchemes = schemes;
+    admNotices = notices;
+
+    renderComplaints();
+    renderSchemes();
+    renderNotices();
+    renderUsers(users);
+
+    document.getElementById("vi-name").value = village.villageName || "";
+    document.getElementById("vi-district").value = village.district || "";
+    document.getElementById("vi-state").value = village.state || "";
+    document.getElementById("vi-pop").value = village.population ?? 0;
+    document.getElementById("vi-schools").value = village.schools ?? 0;
+    document.getElementById("vi-hospitals").value = village.hospitals ?? 0;
+    document.getElementById("vi-water").value = village.waterFacilities || "";
+    document.getElementById("vi-other").value = village.otherFacilities || "";
+}
+
+function renderComplaints() {
+    const status = document.getElementById("adm-filter-status").value;
+    const q = (document.getElementById("adm-filter-q").value || "").toLowerCase().trim();
+    const filtered = admComplaints.filter(c =>
+        (!status || c.status === status) &&
+        (!q || c.title.toLowerCase().includes(q) || c.citizenName.toLowerCase().includes(q) || c.location.toLowerCase().includes(q) || c.category.toLowerCase().includes(q))
+    );
+    const tbody = document.getElementById("adm-complaints-body");
+    tbody.innerHTML = filtered.map(c => `
+        <tr>
+            <td><strong>#${c.complaintId}</strong></td>
+            <td class="small">
+                <div class="fw-semibold">${SVMS.esc(c.citizenName)}</div>
+                <div class="text-muted">${SVMS.esc(c.citizenPhone)}</div>
+            </td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    ${c.imagePath ? `<img src="${SVMS.esc(c.imagePath)}" class="complaint-thumb" alt="photo">` : ""}
+                    <div>
+                        <div class="fw-semibold">${SVMS.esc(c.title)}</div>
+                        <small class="text-muted">${SVMS.esc(SVMS.formatDate(c.createdAt))}</small>
+                    </div>
+                </div>
+            </td>
+            <td><span class="badge bg-light text-dark border">${SVMS.esc(c.category)}</span></td>
+            <td class="small">${SVMS.esc(c.location)}</td>
+            <td>${SVMS.statusBadge(c.status)}</td>
+            <td>
+                <button type="button" class="btn btn-sm btn-svms" onclick="openStatusModal(${c.complaintId})">
+                    <i class="bi bi-pencil-square me-1"></i>Update
+                </button>
+            </td>
+        </tr>
+    `).join("") || `<tr><td colspan="7" class="text-center text-muted py-3">No matching complaints.</td></tr>`;
+}
+
+function openStatusModal(id) {
+    const c = admComplaints.find(x => x.complaintId === id);
+    if (!c) return;
+    document.getElementById("sm-id").value = c.complaintId;
+    document.getElementById("sm-title").textContent = `Manage Complaint #${c.complaintId}`;
+    document.getElementById("sm-status").value = c.status;
+    document.getElementById("sm-remarks").value = "";
+    document.getElementById("sm-info").innerHTML = `
+        <div class="p-3 bg-light rounded">
+            <div class="fw-bold mb-1">${SVMS.esc(c.title)}</div>
+            <div class="small text-muted mb-2">${SVMS.esc(c.description)}</div>
+            <div class="small"><strong>Citizen:</strong> ${SVMS.esc(c.citizenName)} (${SVMS.esc(c.citizenPhone)}) &bull; <strong>Location:</strong> ${SVMS.esc(c.location)}</div>
+            ${c.imagePath ? `<div class="mt-2"><img src="${SVMS.esc(c.imagePath)}" class="img-fluid rounded border" style="max-height:200px;"></div>` : ""}
+            ${c.feedback ? `<div class="alert alert-success py-2 px-3 mt-2 mb-0 small"><strong>Citizen Feedback (${c.feedback.rating}★):</strong> ${SVMS.esc(c.feedback.comments)}</div>` : ""}
+        </div>
+    `;
+    document.getElementById("sm-timeline").innerHTML = (c.updates || []).map(u => `
+        <div class="timeline-item">
+            <div>${SVMS.statusBadge(u.newStatus)} <span class="text-muted ms-2">${SVMS.esc(SVMS.formatDateTime(u.updatedAt))}</span></div>
+            <div>${SVMS.esc(u.remarks)}</div>
+        </div>
+    `).join("");
+    new bootstrap.Modal(document.getElementById("statusModal")).show();
+}
+
+function renderSchemes() {
+    document.getElementById("adm-schemes-list").innerHTML = admSchemes.map(s => `
+        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <h6 class="fw-bold text-success mb-1">${SVMS.esc(s.schemeName)}</h6>
+                <div class="small text-muted">${SVMS.esc(s.description)}</div>
+            </div>
+            <div class="d-flex gap-1 flex-shrink-0">
+                <button class="btn btn-sm btn-outline-primary" onclick="openSchemeModal(${s.schemeId})">Edit</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteScheme(${s.schemeId})">Delete</button>
+            </div>
+        </div>
+    `).join("") || `<div class="text-muted small">No schemes yet.</div>`;
+}
+
+function openSchemeModal(id = null) {
+    const s = id ? admSchemes.find(x => x.schemeId === id) : null;
+    document.getElementById("sch-modal-title").textContent = s ? "Edit Scheme" : "Add Government Scheme";
+    document.getElementById("sch-id").value = s ? s.schemeId : "";
+    document.getElementById("sch-name").value = s ? s.schemeName : "";
+    document.getElementById("sch-desc").value = s ? s.description : "";
+    document.getElementById("sch-elig").value = s ? s.eligibility : "";
+    document.getElementById("sch-docs").value = s ? s.requiredDocuments : "";
+    document.getElementById("sch-link").value = s && s.applicationLink ? s.applicationLink : "";
+    new bootstrap.Modal(document.getElementById("schemeModal")).show();
+}
+
+async function deleteScheme(id) {
+    if (!confirm("Delete this scheme?")) return;
+    await SVMS.api(`/api/schemes/${id}`, { method: "DELETE" });
+    SVMS.showToast("Scheme deleted");
+    await loadAllAdminData();
+}
+
+function renderNotices() {
+    document.getElementById("adm-notices-list").innerHTML = admNotices.map(n => `
+        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <div class="fw-bold">${SVMS.esc(n.title)} <span class="badge bg-warning text-dark ms-1">${SVMS.esc(n.announcementDate)}</span></div>
+                <div class="small text-muted mt-1">${SVMS.esc(n.description)}</div>
+            </div>
+            <div class="d-flex gap-1 flex-shrink-0">
+                <button class="btn btn-sm btn-outline-primary" onclick="openNoticeModal(${n.announcementId})">Edit</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteNotice(${n.announcementId})">Delete</button>
+            </div>
+        </div>
+    `).join("") || `<div class="text-muted small">No notices yet.</div>`;
+}
+
+function openNoticeModal(id = null) {
+    const n = id ? admNotices.find(x => x.announcementId === id) : null;
+    document.getElementById("not-modal-title").textContent = n ? "Edit Notice" : "Publish Notice";
+    document.getElementById("not-id").value = n ? n.announcementId : "";
+    document.getElementById("not-title").value = n ? n.title : "";
+    document.getElementById("not-date").value = n ? n.announcementDate : new Date().toISOString().slice(0, 10);
+    document.getElementById("not-desc").value = n ? n.description : "";
+    new bootstrap.Modal(document.getElementById("noticeModal")).show();
+}
+
+async function deleteNotice(id) {
+    if (!confirm("Delete this announcement?")) return;
+    await SVMS.api(`/api/announcements/${id}`, { method: "DELETE" });
+    SVMS.showToast("Announcement deleted");
+    await loadAllAdminData();
+}
+
+function renderUsers(users) {
+    document.getElementById("adm-users-body").innerHTML = users.map(u => `
+        <tr>
+            <td>${u.userId}</td>
+            <td class="fw-semibold">${SVMS.esc(u.name)}</td>
+            <td class="small">${SVMS.esc(u.email)}</td>
+            <td class="small">${SVMS.esc(u.phone)}</td>
+            <td class="small">${SVMS.esc(u.address)}</td>
+            <td><span class="badge ${u.role === "ADMIN" ? "bg-dark" : "bg-success-subtle text-success"}">${SVMS.esc(u.role)}</span></td>
+            <td class="small text-muted">${SVMS.esc(SVMS.formatDate(u.createdAt))}</td>
+        </tr>
+    `).join("");
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const user = SVMS.requireAuth("ADMIN");
+    if (!user) return;
+
+    await loadAllAdminData();
+    document.getElementById("adm-filter-status").addEventListener("change", renderComplaints);
+    document.getElementById("adm-filter-q").addEventListener("input", renderComplaints);
+
+    document.getElementById("status-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("sm-id").value;
+        try {
+            await SVMS.api(`/api/complaints/${id}/status`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    status: document.getElementById("sm-status").value,
+                    remarks: document.getElementById("sm-remarks").value.trim()
+                })
+            });
+            bootstrap.Modal.getInstance(document.getElementById("statusModal")).hide();
+            SVMS.showToast("Complaint status updated!");
+            await loadAllAdminData();
+        } catch (err) {
+            SVMS.showToast(err.message, "danger");
+        }
+    });
+
+    document.getElementById("scheme-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("sch-id").value;
+        const payload = {
+            schemeName: document.getElementById("sch-name").value.trim(),
+            description: document.getElementById("sch-desc").value.trim(),
+            eligibility: document.getElementById("sch-elig").value.trim(),
+            requiredDocuments: document.getElementById("sch-docs").value.trim(),
+            applicationLink: document.getElementById("sch-link").value.trim() || null
+        };
+        try {
+            await SVMS.api(id ? `/api/schemes/${id}` : "/api/schemes", {
+                method: id ? "PUT" : "POST",
+                body: JSON.stringify(payload)
+            });
+            bootstrap.Modal.getInstance(document.getElementById("schemeModal")).hide();
+            SVMS.showToast("Scheme saved!");
+            await loadAllAdminData();
+        } catch (err) {
+            SVMS.showToast(err.message, "danger");
+        }
+    });
+
+    document.getElementById("notice-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("not-id").value;
+        const payload = {
+            title: document.getElementById("not-title").value.trim(),
+            announcementDate: document.getElementById("not-date").value,
+            description: document.getElementById("not-desc").value.trim()
+        };
+        try {
+            await SVMS.api(id ? `/api/announcements/${id}` : "/api/announcements", {
+                method: id ? "PUT" : "POST",
+                body: JSON.stringify(payload)
+            });
+            bootstrap.Modal.getInstance(document.getElementById("noticeModal")).hide();
+            SVMS.showToast("Announcement saved!");
+            await loadAllAdminData();
+        } catch (err) {
+            SVMS.showToast(err.message, "danger");
+        }
+    });
+
+    document.getElementById("village-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+            await SVMS.api("/api/village", {
+                method: "PUT",
+                body: JSON.stringify({
+                    villageName: document.getElementById("vi-name").value.trim(),
+                    district: document.getElementById("vi-district").value.trim(),
+                    state: document.getElementById("vi-state").value.trim(),
+                    population: Number(document.getElementById("vi-pop").value),
+                    schools: Number(document.getElementById("vi-schools").value),
+                    hospitals: Number(document.getElementById("vi-hospitals").value),
+                    waterFacilities: document.getElementById("vi-water").value.trim(),
+                    otherFacilities: document.getElementById("vi-other").value.trim()
+                })
+            });
+            SVMS.showToast("Village information updated!");
+            await loadAllAdminData();
+        } catch (err) {
+            SVMS.showToast(err.message, "danger");
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+:root {
+    --svms-primary: #14532d;
+    --svms-primary-light: #15803d;
+    --svms-accent: #d97706;
+    --svms-bg: #f6f8f5;
+    --svms-surface: #ffffff;
+    --svms-border: #e2e8e0;
+    --svms-text: #1e293b;
+    --svms-muted: #64748b;
+}
+
+body {
+    background-color: var(--svms-bg);
+    color: var(--svms-text);
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Telugu', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.navbar-svms {
+    background: linear-gradient(135deg, #0f3d21 0%, #14532d 55%, #166534 100%);
+    box-shadow: 0 2px 12px rgba(15, 61, 33, 0.18);
+}
+
+.navbar-svms .navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.hero-svms {
+    background: linear-gradient(135deg, #0f3d21 0%, #166534 60%, #1e7e45 100%);
+    color: #fff;
+    border-radius: 1rem;
+    padding: 3rem 2.25rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-svms::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.card-svms {
+    background: var(--svms-surface);
+    border: 1px solid var(--svms-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-svms-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(20, 83, 45, 0.09);
+}
+
+.stat-card {
+    border-left: 4px solid var(--svms-primary-light);
+}
+
+.stat-card.stat-pending { border-left-color: #d97706; }
+.stat-card.stat-progress { border-left-color: #0284c7; }
+.stat-card.stat-resolved { border-left-color: #16a34a; }
+.stat-card.stat-rejected { border-left-color: #dc2626; }
+
+.btn-svms {
+    background-color: var(--svms-primary-light);
+    border-color: var(--svms-primary-light);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-svms:hover {
+    background-color: var(--svms-primary);
+    border-color: var(--svms-primary);
+    color: #fff;
+}
+
+.btn-accent {
+    background-color: var(--svms-accent);
+    border-color: var(--svms-accent);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-accent:hover {
+    background-color: #b45309;
+    border-color: #b45309;
+    color: #fff;
+}
+
+.badge-status {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.status-PENDING { background-color: #fef3c7; color: #92400e; }
+.status-IN_PROGRESS { background-color: #e0f2fe; color: #075985; }
+.status-RESOLVED { background-color: #dcfce7; color: #166534; }
+.status-REJECTED { background-color: #fee2e2; color: #991b1b; }
+
+.timeline {
+    position: relative;
+    padding-left: 1.5rem;
+    border-left: 2px solid #cbd5e1;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.15rem;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.92rem;
+    top: 0.25rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--svms-primary-light);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--svms-primary-light);
+}
+
+.complaint-thumb {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    border: 1px solid var(--svms-border);
+}
+
+.lang-toggle {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+.lang-toggle:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+.footer-svms {
+    background-color: #0f291a;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+}
+
+.star-btn {
+    cursor: pointer;
+    font-size: 1.6rem;
+    color: #cbd5e1;
+    transition: color 0.1s;
+}
+
+.star-btn.active {
+    color: #f59e0b;
+}

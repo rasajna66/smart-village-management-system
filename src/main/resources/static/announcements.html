@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements &amp; Village Info - Smart Village Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="svms-navbar"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h2 class="fw-bold mb-3"><i class="bi bi-megaphone-fill text-warning me-2"></i><span data-i18n="latest_notices">Latest Village Announcements</span></h2>
+            <div id="notices-list" class="vstack gap-3">
+                <div class="text-muted">Loading announcements...</div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <h2 class="fw-bold mb-3"><i class="bi bi-building-check text-success me-2"></i><span data-i18n="village_profile">Village Profile</span></h2>
+            <div class="card-svms p-4" id="village-card">
+                <div class="text-muted">Loading village profile...</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="svms-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const [notices, v] = await Promise.all([
+            SVMS.api("/api/announcements"),
+            SVMS.api("/api/village")
+        ]);
+
+        const list = document.getElementById("notices-list");
+        list.innerHTML = notices.map(n => `
+            <div class="card-svms p-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <h5 class="fw-bold text-success mb-0">${SVMS.esc(n.title)}</h5>
+                    <span class="badge bg-warning text-dark">${SVMS.esc(SVMS.formatDate(n.announcementDate))}</span>
+                </div>
+                <p class="text-muted mb-2">${SVMS.esc(n.description)}</p>
+                <div class="small text-secondary"><i class="bi bi-person-badge me-1"></i>Published by: ${SVMS.esc(n.createdByName)}</div>
+            </div>
+        `).join("") || `<div class="card-svms p-4 text-muted">No notices published yet.</div>`;
+
+        document.getElementById("village-card").innerHTML = `
+            <h4 class="fw-bold text-success mb-1">${SVMS.esc(v.villageName)}</h4>
+            <p class="small text-muted mb-3">${SVMS.esc(v.district)}, ${SVMS.esc(v.state)}</p>
+            <div class="row g-2 text-center mb-3">
+                <div class="col-4"><div class="p-2 bg-light rounded"><div class="fw-bold fs-5 text-success">${Number(v.population || 0).toLocaleString()}</div><div class="small text-muted" data-i18n="population">${SVMS.esc(SVMS.t("population"))}</div></div></div>
+                <div class="col-4"><div class="p-2 bg-light rounded"><div class="fw-bold fs-5 text-success">${v.schools ?? 0}</div><div class="small text-muted" data-i18n="schools">${SVMS.esc(SVMS.t("schools"))}</div></div></div>
+                <div class="col-4"><div class="p-2 bg-light rounded"><div class="fw-bold fs-5 text-success">${v.hospitals ?? 0}</div><div class="small text-muted" data-i18n="hospitals">${SVMS.esc(SVMS.t("hospitals"))}</div></div></div>
+            </div>
+            <div class="mb-3">
+                <h6 class="fw-bold"><i class="bi bi-droplet-fill text-primary me-1"></i>${SVMS.esc(SVMS.t("water_facilities"))}</h6>
+                <p class="small text-muted mb-0">${SVMS.esc(v.waterFacilities || "-")}</p>
+            </div>
+            <div>
+                <h6 class="fw-bold"><i class="bi bi-signpost-2-fill text-success me-1"></i>${SVMS.esc(SVMS.t("other_facilities"))}</h6>
+                <p class="small text-muted mb-0">${SVMS.esc(v.otherFacilities || "-")}</p>
+            </div>
+        `;
+    } catch (err) {
+        SVMS.showToast(err.message, "danger");
+    }
+});
+</script>
+</body>
+</html>
