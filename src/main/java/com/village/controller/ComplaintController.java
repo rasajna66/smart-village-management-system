@@ -81,6 +81,29 @@ public class ComplaintController {
         return ResponseEntity.ok(complaintService.getComplaintById(id, authentication.getName()));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ComplaintResponseDto> updateOwnComplaint(
+            @PathVariable Long id,
+            Authentication authentication,
+            @Valid @RequestBody ComplaintJsonRequest request) {
+        return ResponseEntity.ok(complaintService.updateOwnComplaint(
+                id,
+                authentication.getName(),
+                request.title(),
+                request.description(),
+                request.category(),
+                request.location()
+        ));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteComplaint(
+            @PathVariable Long id,
+            Authentication authentication) {
+        complaintService.deleteOwnComplaint(id, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ComplaintResponseDto> updateComplaintStatus(

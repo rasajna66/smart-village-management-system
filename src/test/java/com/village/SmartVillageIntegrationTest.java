@@ -28,7 +28,15 @@ class SmartVillageIntegrationTest {
 
     @Test
     void fullEndToEndWorkflow() throws Exception {
-        // 1. Public health and seeded village/schemes/announcements
+        // 1. Public health, API index, missing resource, and seeded village/schemes/announcements
+        mockMvc.perform(get("/api"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.endpoints", hasSize(greaterThanOrEqualTo(10))));
+
+        mockMvc.perform(get("/nonexistent-asset.png").accept(MediaType.IMAGE_PNG))
+                .andExpect(status().isNotFound());
+
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
@@ -91,6 +99,22 @@ class SmartVillageIntegrationTest {
 
         long complaintId = objectMapper.readTree(complaintRes.getResponse().getContentAsString())
                 .get("complaintId").asLong();
+
+        // 4b. Citizen updates own PENDING complaint
+        String updateOwnPayload = """
+                {
+                  "title": "Handpump repair needed urgently",
+                  "description": "Public handpump near Ward 4 school is jammed and leaking.",
+                  "category": "Drinking Water",
+                  "location": "Ward 4, Primary School Gate"
+                }
+                """;
+        mockMvc.perform(put("/api/complaints/" + complaintId)
+                        .header("Authorization", "Bearer " + citizenToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateOwnPayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Handpump repair needed urgently"));
 
         // 5. Citizen fetches own complaints
         mockMvc.perform(get("/api/complaints/my")

@@ -154,6 +154,50 @@ public class ComplaintService {
         return toDto(saved);
     }
 
+    @Transactional
+    public ComplaintResponseDto updateOwnComplaint(
+            Long id,
+            String citizenEmail,
+            String title,
+            String description,
+            String category,
+            String location) {
+        Complaint complaint = complaintRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Complaint not found: " + id));
+        User requester = userService.getByEmail(citizenEmail);
+
+        if (!complaint.getUser().getUserId().equals(requester.getUserId())) {
+            throw new AccessDeniedException("You can only modify your own complaints");
+        }
+        if (complaint.getStatus() != ComplaintStatus.PENDING) {
+            throw new BadRequestException("Only PENDING complaints can be edited");
+        }
+
+        if (title != null && !title.isBlank()) complaint.setTitle(title.trim());
+        if (description != null && !description.isBlank()) complaint.setDescription(description.trim());
+        if (category != null && !category.isBlank()) complaint.setCategory(category.trim());
+        if (location != null && !location.isBlank()) complaint.setLocation(location.trim());
+
+        return toDto(complaintRepository.save(complaint));
+    }
+
+    @Transactional
+    public void deleteOwnComplaint(Long id, String requesterEmail) {
+        Complaint complaint = complaintRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Complaint not found: " + id));
+        User requester = userService.getByEmail(requesterEmail);
+        boolean isAdmin = requester.getRole() == Role.ADMIN;
+        boolean isOwner = complaint.getUser().getUserId().equals(requester.getUserId());
+
+        if (!isAdmin && !isOwner) {
+            throw new AccessDeniedException("You are not authorized to delete this complaint");
+        }
+        if (!isAdmin && complaint.getStatus() != ComplaintStatus.PENDING) {
+            throw new BadRequestException("Only PENDING complaints can be withdrawn");
+        }
+        complaintRepository.delete(complaint);
+    }
+
     private ComplaintResponseDto toDto(Complaint complaint) {
         List<ComplaintUpdateDto> updates = complaintUpdateRepository
                 .findByComplaintComplaintIdOrderByUpdatedAtAsc(complaint.getComplaintId())

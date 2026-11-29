@@ -55,6 +55,7 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/uploads/**",
                                 "/favicon.ico",
+                                "/api",
                                 "/api/health"
                         ).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()

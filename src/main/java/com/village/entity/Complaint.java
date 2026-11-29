@@ -38,6 +38,14 @@ public class Complaint {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "complaint", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private java.util.List<ComplaintUpdate> updates = new java.util.ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToOne(mappedBy = "complaint", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Feedback feedback;
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {
